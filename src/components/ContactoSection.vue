@@ -1,18 +1,34 @@
 <script setup>
 import { ref } from 'vue'
+import emailjs from '@emailjs/browser'
 import { perfil } from '../data/content'
 
 const form = ref({ nombre: '', email: '', mensaje: '' })
 const enviado = ref(false)
 const enviando = ref(false)
+const error = ref(false)
 
 async function enviarFormulario() {
   enviando.value = true
-  // TODO: conectar con un servicio de email (EmailJS, Formspree, etc.)
-  await new Promise((r) => setTimeout(r, 1000))
-  enviado.value = true
-  enviando.value = false
-  form.value = { nombre: '', email: '', mensaje: '' }
+  error.value = false
+  try {
+    await emailjs.send(
+      'service_a3nngga',
+      'template_q7jl9uf',
+      {
+        name: form.value.nombre,
+        email: form.value.email,
+        message: form.value.mensaje,
+      },
+      'nHY4e1bF4RmliKtxu',
+    )
+    enviado.value = true
+    form.value = { nombre: '', email: '', mensaje: '' }
+  } catch {
+    error.value = true
+  } finally {
+    enviando.value = false
+  }
 }
 </script>
 
@@ -128,6 +144,10 @@ async function enviarFormulario() {
                 class="w-full px-3 py-2 rounded-md border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-shadow resize-none"
               ></textarea>
             </div>
+
+            <p v-if="error" class="text-sm text-red-500 text-center">
+              Hubo un error al enviar. Intenta de nuevo o escríbeme directamente.
+            </p>
 
             <button
               type="submit"
